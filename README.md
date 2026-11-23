@@ -44,7 +44,7 @@ flowchart TD
   F --> E
 ```
 
-En el arranque se intenta importar automáticamente `legacy_inputs/datos_calidad_aire.csv` y `legacy_inputs/mq135.db` (idempotente).
+En el arranque se intenta importar automáticamente `legacy_inputs/datos_calidad_aire.csv` y `legacy_inputs/mq135.db` si ese directorio opcional existe (idempotente). No viene incluido en el repo: créalo solo si tienes datos legacy que importar.
 
 ## Stack
 
@@ -67,11 +67,10 @@ air-quality/
 │   ├── main.py             # Aplicación FastAPI
 │   ├── schemas.py          # Modelos Pydantic
 │   ├── services.py         # Normalización, stats, CSV
-│   ├── static/
 │   └── templates/
 │       └── dashboard.html
 ├── tests/                  # smoke, schemas, services, legacy_import
-├── legacy_inputs/          # datos_calidad_aire.csv, mq135.db
+├── legacy_inputs/          # opcional (no incluido): datos_calidad_aire.csv, mq135.db
 ├── import_legacy.py        # Importación manual
 ├── requirements.txt
 ├── run.sh
@@ -149,12 +148,13 @@ Variables de entorno (definidas en `app/config.py`):
 ## Tests / CI
 
 ```bash
+pip install -r requirements.txt pytest httpx
 pytest -q
 ```
 
 La suite usa una DB efímera por test (`AIR_QUALITY_DB_PATH` en `tmp_path`) y desactiva la importación legacy (`AIR_QUALITY_IMPORT_ON_STARTUP=0`). Cubre endpoints smoke (health, ingesta unificada/legacy, listado, latest, stats, export CSV, dashboard), servicios (umbrales, normalización, insert/fetch, stats, CSV), schemas (alias, fuentes, rangos) e importación legacy idempotente. Cobertura aproximada: ~92 % del paquete `app/`.
 
-CI: GitHub Actions (`.github/workflows/ci.yml`) sobre Python 3.12: **lint** (`ruff check .`) y **test** (`pytest -q`).
+CI: GitHub Actions (`.github/workflows/ci.yml`) sobre Python 3.12: **lint** (`ruff check .`) y **test** (`uv pip install --system -r requirements.txt pytest httpx` + `pytest -q`).
 
 ## Roadmap
 
